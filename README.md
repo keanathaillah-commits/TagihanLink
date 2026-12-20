@@ -4,7 +4,11 @@
 
 Built for **Stellar Hacks: Full Orbit** (open theme). Runs on **Stellar testnet**.
 
-![TagihanLink](screenshots/shot-1.png)
+![TagihanLink — create an invoice link](screenshots/shot-1.png)
+![Share link and SEP-7 QR](screenshots/shot-2.png)
+![On-chain verification and receipt](screenshots/shot-3.png)
+
+**Demo video:** [`demo.mp4`](demo.mp4) (75s, script in [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md))
 
 ## The problem
 
@@ -29,6 +33,18 @@ on top of them is missing for ordinary freelancers.
 4. **Verify** — Anyone can check the invoice: TagihanLink queries Horizon for payments to the
    destination, joins each transaction's memo, and reports **PAID** only on an exact
    destination + amount + memo match, linking the transaction hash as a public receipt.
+
+### Also included
+
+- **Local invoice history** (browser `localStorage`, max 50, deduped by invoice) with status pills
+  and one-click reopen — still no account or server.
+- **Auto-check polling** every 10 seconds until PAID, then it stops itself.
+- **Due date + link expiry** encoded in the invoice; status derives as UNPAID / OVERDUE /
+  EXPIRED / PAID in pure, unit-tested logic.
+- **Fiat estimate** in USD / IDR / EUR from a public XLM price feed (display only; settlement
+  is always the XLM amount in the invoice).
+- **Copy link / copy SEP-7 URI** with feedback, and a **printable receipt** (invoice, amount,
+  client, paid-at, tx hash + explorer link) once payment is verified.
 
 ## One-click demo
 
@@ -64,6 +80,26 @@ npm run proof     # creates Friendbot-funded testnet accounts, pays a real
                   # testnet invoice, verifies it via Horizon, prints the tx hash
 ```
 
+## Architecture
+
+```
+Freelancer browser                     Client browser / Stellar wallet
+  create invoice ──► link #/pay/<code> ──► open link / scan SEP-7 QR
+        │                                        │ pay XLM + memo
+        │                                        ▼
+        └──── verify: Horizon payments + tx memo join ──► PAID + receipt
+                         (Stellar testnet, no TagihanLink server anywhere)
+```
+
+- `src/tagihan.js` — dependency-free core: StrKey checksum, validation, encode/decode,
+  SEP-7 URI, payment matching, status/expiry, fiat estimate, receipt, history upsert.
+  The same file runs in the browser and in Node tests.
+- `src/app.js` — browser shell: Friendbot demo accounts, payment submission, Horizon
+  verification + polling, local history, price feed, receipt rendering.
+- `index-standalone.html` — single-file build (`npm run build:standalone`) with CSS/JS
+  inlined, for one-file hosting/upload. CDN: Stellar SDK + QRCode only.
+- `scripts/proof-testnet.js` — headless end-to-end proof against real testnet Horizon.
+
 ## How it works
 
 | Piece | Implementation |
@@ -82,8 +118,11 @@ Node test suite, so the exact code judges run in tests is the code that runs in 
 
 - **Who:** freelance designers, developers, clippers and agencies billing overseas clients —
   exactly the users Stellar's low fees and fast settlement serve best.
-- **Next:** USDC/EURC invoices via trustlines, SEP-7 wallet signing on mainnet, invoice status
-  webhooks, recurring invoices, and a Bahasa Indonesia UI for local freelancers.
+- **Roadmap:** (1) USDC/EURC invoices via trustlines for stable pricing; (2) mainnet SEP-7
+  wallet signing (Freighter/xBull) instead of demo keypairs; (3) optional status webhooks /
+  email-on-paid via a tiny stateless relay; (4) recurring invoices and partial-payment
+  tracking; (5) Bahasa Indonesia UI and WhatsApp share templates for local freelancers;
+  (6) federation-address destinations (name*domain) for human-readable payees.
 - **Why Stellar:** memo-based reconciliation is native, fees are negligible for small invoices,
   and SEP-7 gives wallet interoperability for free.
 
