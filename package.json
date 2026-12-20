@@ -1,0 +1,31 @@
+{
+  "name": "tagihanlink",
+  "version": "1.0.0",
+  "description": "Stellar invoice links for freelancers \u2014 shareable payment request link + QR (SEP-7), testnet payment, on-chain memo verification. No backend.",
+  "main": "src/tagihan.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node test/tagihan.test.js",
+    "proof": "node scripts/proof-testnet.js",
+    "start": "python3 -m http.server 8000"
+  },
+  "keywords": [
+    "stellar",
+    "invoice",
+    "payments",
+    "sep-7",
+    "freelancer",
+    "testnet"
+  ],
+  "author": "Agus Nurhidayat (keanathaillah)",
+  "license": "MIT",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^13.3.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/keanathaillah-commits/TagihanLink.git"
+  }
+}
